@@ -41,7 +41,7 @@ export function partRow(part, onRemove) {
   anglesList(right);
   const row = el('div', 'grid grid-cols-2 gap-2 rounded-ui border border-border p-2',
     field(part, 'length', 'length', decimal), field(part, 'qty', 'qty', { inputMode: 'numeric' }), left, right,
-    el('div', 'col-span-2 flex gap-2', field(part, 'label', 'label', { wrap: 'flex-1' }), removeButton(onRemove)));
+    el('div', 'col-span-2 flex justify-end', removeButton(onRemove)));
   row.dataset.id = part.id;
   return row;
 }
@@ -77,7 +77,7 @@ export function renderResult(result, project, onToggle) {
   const trim = Math.max(0, num(project.trim) || 0);
   const types = new Map();
   const typeOf = (p) => {
-    const key = `${p.size}|${angle(p.left)}|${angle(p.right)}|${p.label}`;
+    const key = `${p.size}|${angle(p.left)}|${angle(p.right)}`;
     if (!types.has(key)) types.set(key, { piece: p, count: 0, color: colors[types.size % colors.length] });
     return types.get(key);
   };
@@ -96,9 +96,9 @@ export function renderResult(result, project, onToggle) {
 
   const table = el('table', 'w-full text-left tabular-nums');
   const line = (cells, tag) => el('tr', 'border-b border-border', ...cells.map((c) => el(tag, 'py-1 pr-2', c)));
-  table.append(line([t('length'), t('left'), t('right'), t('label'), t('qty')], 'th'));
+  table.append(line([t('length'), t('left'), t('right'), t('qty')], 'th'));
   for (const { piece, count } of types.values()) {
-    table.append(line([fmt(piece.size / 1000, 3), angle(piece.left), angle(piece.right), piece.label, String(count)], 'td'));
+    table.append(line([fmt(piece.size / 1000, 3), angle(piece.left), angle(piece.right), String(count)], 'td'));
   }
   document.querySelector('#summary').replaceChildren(table);
 
@@ -125,13 +125,12 @@ export function renderResult(result, project, onToggle) {
       segment.style.width = percent(p.size / 1000);
       segment.style.clipPath = shape(p.left, p.right);
       segment.append(cutLine('left', p.left), cutLine('right', p.right));
-      segment.title = `${length} mm, ${angles} ${p.label}`;
+      segment.title = `${length} mm, ${angles}`;
       segment.tabIndex = -1;
 
       const chip = el('button', `btn ${isDone ? 'text-muted line-through' : ''}`,
         el('span', `size-3 shrink-0 rounded-full ${color}`),
         el('span', 'tabular-nums', `${length} mm`), el('span', 'text-sm text-muted', angles));
-      if (p.label) chip.append(el('span', 'text-sm', p.label));
       if (isDone) chip.append(el('span', 'text-sm text-success', `✓ ${t('cut')}`));
       chip.setAttribute('aria-pressed', String(isDone));
 

@@ -56,13 +56,16 @@
             <input type="file" id="import" accept="application/json,.json" class="sr-only"></label>
         </div>
         <h2 class="border-t border-border pt-2 font-bold" data-i18n="settings"></h2>
-        <div>
-          <label class="block"><span class="text-sm text-muted" data-i18n="coating"></span>
-            <input class="input" id="coating" autocomplete="off" placeholder="Anoda / Surowy"></label>
-          <div class="mt-1 flex flex-wrap gap-2">
-            <button type="button" class="btn" data-coating="anodized" data-i18n="anodized"></button>
-            <button type="button" class="btn" data-coating="raw" data-i18n="raw"></button>
+        <div class="grid grid-cols-2 gap-2">
+          <div role="group" data-i18n-label="coating">
+            <span class="text-sm text-muted" data-i18n="coating"></span>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" class="btn px-1 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent" data-coating="anodized" data-i18n="anodized"></button>
+              <button type="button" class="btn px-1 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent" data-coating="raw" data-i18n="raw"></button>
+            </div>
           </div>
+          <label><span class="text-sm text-muted" data-i18n="mark"></span>
+            <input class="input" id="mark" autocomplete="off"></label>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <label><span class="text-sm text-muted" data-i18n="stockLength"></span>

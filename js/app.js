@@ -8,7 +8,7 @@ import * as store from './projects.js';
 import { num, el, partRow, offcutRow, renderResult } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
-const settings = ['coating', 'stockLength', 'kerf', 'trim', 'strategy'];
+const settings = ['mark', 'stockLength', 'kerf', 'trim', 'strategy'];
 let angles = load('angles', ['90', '45']);
 
 if (!store.current()) store.add({ name: t('untitled') });
@@ -17,10 +17,10 @@ function renderAngles() {
   $('#angles').replaceChildren(...[...angles].sort((a, b) => num(b) - num(a)).map((a) => Object.assign(el('option'), { value: a })));
 }
 
-// nazwa i powłoka nad mapą i na wydruku
+// nazwa, powłoka i oznaczenie nad mapą i na wydruku
 function showTitle() {
   const p = store.current();
-  $('#printName').textContent = [p.name, p.coating].filter(Boolean).join(' · ');
+  $('#printName').textContent = [p.name, p.coating && t(p.coating), p.mark].filter(Boolean).join(' · ');
 }
 
 function renderMap() {
@@ -66,6 +66,7 @@ function renderAll() {
   $('#projectName').value = p.name;
   $('#projectTitle').textContent = p.name || t('untitled');
   for (const key of settings) $(`#${key}`).value = p[key];
+  showCoating();
   renderRows();
   renderMap();
 }
@@ -127,9 +128,15 @@ for (const key of settings) {
   });
 }
 
+function showCoating() {
+  document.querySelectorAll('[data-coating]').forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.dataset.coating === store.current().coating)));
+}
 document.querySelectorAll('[data-coating]').forEach((b) => (b.onclick = () => {
-  $('#coating').value = t(b.dataset.coating);
-  $('#coating').dispatchEvent(new Event('input'));
+  store.current().coating = b.dataset.coating;
+  store.persist();
+  showCoating();
+  showTitle();
 }));
 
 function addRow(list, make, selector) {
@@ -149,9 +156,9 @@ $('#pasteAdd').onclick = () => {
   const rows = [];
   let skipped = 0;
   for (const line of $('#pasteText').value.split('\n').filter((l) => l.trim())) {
-    const [length, qty = '1', left = '', right = '', label = ''] = line.split(/\t|;/).map((c) => c.trim());
+    const [length, qty = '1', left = '', right = ''] = line.split(/\t|;/).map((c) => c.trim());
     if (!(num(length) > 0)) { skipped++; continue; }
-    rows.push({ ...store.newPart(), length, qty: qty || '1', left, right, label });
+    rows.push({ ...store.newPart(), length, qty: qty || '1', left, right });
   }
   const p = store.current();
   p.parts = [...p.parts.filter((x) => x.length !== ''), ...rows];

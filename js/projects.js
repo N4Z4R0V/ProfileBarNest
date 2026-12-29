@@ -1,10 +1,21 @@
 import { load, save } from './storage.js';
 
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-export const newPart = () => ({ id: id(), length: '', qty: '1', left: '', right: '', label: '' });
+export const newPart = () => ({ id: id(), length: '', qty: '1', left: '', right: '' });
 export const newOffcut = () => ({ id: id(), length: '', qty: '1' });
 
 const text = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, 200) : '');
+
+// Powłoka to wybór: anodized, raw albo brak. Starsze wersje trzymały tu dowolny tekst,
+// a oznaczenie przy każdym elemencie: nic z tego nie ginie, trafia do oznaczenia projektu.
+function coatingAndMark(data) {
+  const code = (v) => (/^anod/i.test(v) ? 'anodized' : /^(surow|raw)/i.test(v) ? 'raw' : '');
+  const old = text(data.coating ?? data.mark);
+  const coating = code(old);
+  const labels = (Array.isArray(data.parts) ? data.parts : []).map((p) => text(p?.label));
+  const extra = [data.coating === undefined && coating ? '' : text(data.mark), coating ? '' : old, ...labels];
+  return { coating, mark: [...new Set(extra.filter(Boolean))].join(', ') };
+}
 
 // Porządkuje dane z pamięci lub z pliku: tylko znane pola
 export function clean(data = {}) {
@@ -15,8 +26,7 @@ export function clean(data = {}) {
   });
   return {
     name: text(data.name),
-    // wersja 1.4.0 zapisywała powłokę jako "mark"
-    coating: text(data.coating ?? data.mark),
+    ...coatingAndMark(data),
     stockLength: text(data.stockLength ?? '7040'),
     kerf: text(data.kerf ?? '4'),
     trim: text(data.trim ?? '0'),
