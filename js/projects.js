@@ -1,7 +1,7 @@
 import { load, save } from './storage.js';
 
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-export const newPart = () => ({ id: id(), length: '', qty: '1', left: '', right: '' });
+export const newPart = () => ({ id: id(), length: '', qty: '1', left: '', right: '', label: '' });
 export const newOffcut = () => ({ id: id(), length: '', qty: '1' });
 
 const text = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, 200) : '');
@@ -15,8 +15,8 @@ export function clean(data = {}) {
   });
   return {
     name: text(data.name),
-    // starsze projekty miały oznaczenie przy każdym elemencie: zbieramy je w jedno
-    mark: text(data.mark ?? [...new Set((Array.isArray(data.parts) ? data.parts : []).map((p) => p?.label).filter(Boolean))].join(', ')),
+    // wersja 1.4.0 zapisywała powłokę jako "mark"
+    coating: text(data.coating ?? data.mark),
     stockLength: text(data.stockLength ?? '7040'),
     kerf: text(data.kerf ?? '4'),
     trim: text(data.trim ?? '0'),
