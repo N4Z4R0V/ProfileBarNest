@@ -55,11 +55,15 @@
           <label class="btn cursor-pointer focus-within:outline-2" data-i18n-label="import"><span data-icon="upload"></span>
             <input type="file" id="import" accept="application/json,.json" class="sr-only"></label>
         </div>
+        <h2 class="border-t border-border pt-2 font-bold" data-i18n="settings"></h2>
+        <div>
+          <label class="block"><span class="text-sm text-muted" data-i18n="mark"></span>
+            <input class="input" id="mark" autocomplete="off" placeholder="Anoda / Surowy"></label>
+          <div class="mt-1 flex flex-wrap gap-2">
+            <button type="button" class="btn" data-mark="anodized" data-i18n="anodized"></button>
+            <button type="button" class="btn" data-mark="raw" data-i18n="raw"></button>
+          </div>
         </div>
-      </details>
-
-      <details class="card border-l-4 border-l-accent" id="boxSettings" open>
-        <summary class="min-h-8 cursor-pointer content-center font-bold text-accent" data-i18n="settings"></summary>
         <div class="grid grid-cols-2 gap-2">
           <label><span class="text-sm text-muted" data-i18n="stockLength"></span>
             <input class="input" id="stockLength" inputmode="decimal"></label>
@@ -73,6 +77,7 @@
         <h2 class="mt-4 mb-2 font-bold" data-i18n="offcuts"></h2>
         <div id="offcuts" class="space-y-2"></div>
         <button type="button" class="btn mt-2 w-full" id="addOffcut"><span data-icon="add"></span><span data-i18n="addOffcut"></span></button>
+        </div>
       </details>
 
       <section class="card">
@@ -93,7 +98,7 @@
       <div class="card flex items-center gap-2 print:border-0 print:p-0">
         <div class="mr-auto">
           <h2 class="font-bold" data-i18n="map"></h2>
-          <p class="hidden print:block"><span id="printName"></span> · <span id="date"></span></p>
+          <p class="font-bold"><span id="printName"></span><span class="hidden font-normal print:inline"> · <span id="date"></span></span></p>
           <p class="text-sm text-muted print:hidden" data-i18n="hint"></p>
         </div>
         <button type="button" class="btn print:hidden" id="print" data-i18n-label="print"><span data-icon="print"></span></button>

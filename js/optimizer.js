@@ -11,7 +11,7 @@ export const strategies = {
 };
 
 /**
- * stockLength, kerf, trim w mm; parts: [{id, length, qty, left, right, label}];
+ * stockLength, kerf, trim w mm; parts: [{id, length, qty, left, right}];
  * offcuts: [{length, qty}]. Odcięcie czołowe dotyczy tylko nowych sztang.
  */
 export function optimize({ stockLength, kerf = 0, trim = 0, parts = [], offcuts = [], strategy = 'ffd' }) {

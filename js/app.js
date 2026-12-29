@@ -8,13 +8,19 @@ import * as store from './projects.js';
 import { num, el, partRow, offcutRow, renderResult } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
-const settings = ['stockLength', 'kerf', 'trim', 'strategy'];
+const settings = ['mark', 'stockLength', 'kerf', 'trim', 'strategy'];
 let angles = load('angles', ['90', '45']);
 
 if (!store.current()) store.add({ name: t('untitled') });
 
 function renderAngles() {
   $('#angles').replaceChildren(...[...angles].sort((a, b) => num(b) - num(a)).map((a) => Object.assign(el('option'), { value: a })));
+}
+
+// nazwa i oznaczenie nad mapą i na wydruku
+function showTitle() {
+  const p = store.current();
+  $('#printName').textContent = [p.name, p.mark].filter(Boolean).join(' · ');
 }
 
 function renderMap() {
@@ -43,7 +49,7 @@ function renderMap() {
   document.querySelectorAll('#parts > [data-id]').forEach((row) => row.classList.toggle('border-danger', bad.has(row.dataset.id)));
   $('#empty').hidden = result.bars.length > 0 || !warnings.hidden;
   $('#stats').hidden = !result.bars.length;
-  $('#printName').textContent = p.name;
+  showTitle();
 }
 
 function renderAll() {
@@ -116,9 +122,15 @@ for (const key of settings) {
   $(`#${key}`).addEventListener('input', (e) => {
     store.current()[key] = e.target.value;
     store.persist();
+    showTitle();
     renderMap();
   });
 }
+
+document.querySelectorAll('[data-mark]').forEach((b) => (b.onclick = () => {
+  $('#mark').value = t(b.dataset.mark);
+  $('#mark').dispatchEvent(new Event('input'));
+}));
 
 function addRow(list, make, selector) {
   store.current()[list].push(make());
@@ -137,9 +149,9 @@ $('#pasteAdd').onclick = () => {
   const rows = [];
   let skipped = 0;
   for (const line of $('#pasteText').value.split('\n').filter((l) => l.trim())) {
-    const [length, qty = '1', left = '', right = '', label = ''] = line.split(/\t|;/).map((c) => c.trim());
+    const [length, qty = '1', left = '', right = ''] = line.split(/\t|;/).map((c) => c.trim());
     if (!(num(length) > 0)) { skipped++; continue; }
-    rows.push({ ...store.newPart(), length, qty: qty || '1', left, right, label });
+    rows.push({ ...store.newPart(), length, qty: qty || '1', left, right });
   }
   const p = store.current();
   p.parts = [...p.parts.filter((x) => x.length !== ''), ...rows];
@@ -156,7 +168,7 @@ $('#projectName').addEventListener('input', (e) => {
   store.current().name = e.target.value;
   store.persist();
   $('#projects').selectedOptions[0].textContent = e.target.value || t('untitled');
-  $('#printName').textContent = e.target.value;
+  showTitle();
   $('#projectTitle').textContent = e.target.value || t('untitled');
 });
 $('#new').onclick = () => { store.add({ name: t('untitled') }); renderAll(); };
@@ -206,7 +218,7 @@ $('#print').onclick = () => print();
 
 // zwinięte sekcje zostają zwinięte
 const openBoxes = load('open', {});
-for (const id of ['boxProject', 'boxSettings']) {
+for (const id of ['boxProject']) {
   const box = $(`#${id}`);
   box.open = openBoxes[id] !== false;
   box.addEventListener('toggle', () => {
