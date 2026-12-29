@@ -1,5 +1,5 @@
 // Po KAŻDEJ zmianie w plikach podbij numer wersji
-const CACHE = 'profilebarnest-v12';
+const CACHE = 'profilebarnest-v13';
 const FILES = [
   './', './index.html', './styles.css', './manifest.json',
   './js/app.js', './js/i18n.js', './js/icons.js', './js/pwa.js', './js/storage.js', './js/optimizer.js', './js/projects.js', './js/ui.js', './js/theme.js',
