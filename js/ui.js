@@ -58,9 +58,17 @@ export function offcutRow(offcut, onRemove) {
 const colors = ['bg-part-1', 'bg-part-2', 'bg-part-3', 'bg-part-4', 'bg-part-5', 'bg-part-6'];
 
 // Ukośne końce: dłuższy wymiar u góry
-function shape(left, right) {
-  const inset = (a) => `${Math.min(14, Math.abs(90 - num(angle(a))) / 3) || 0}px`;
-  return `polygon(0 0, 100% 0, calc(100% - ${inset(right)}) 100%, ${inset(left)} 100%)`;
+const slant = (a) => Math.min(14, Math.abs(90 - num(angle(a))) / 3) || 0;
+const shape = (left, right) => `polygon(0 0, 100% 0, calc(100% - ${slant(right)}px) 100%, ${slant(left)}px 100%)`;
+
+// Linia cięcia leży dokładnie na krawędzi elementu, prosta lub ukośna
+function cutLine(side, a) {
+  const line = el('span', `absolute inset-y-0 bg-cut ${side === 'left' ? 'left-0' : 'right-0'}`);
+  line.style.width = `${slant(a) + 2}px`;
+  line.style.clipPath = side === 'left'
+    ? 'polygon(0 0, 2px 0, 100% 100%, calc(100% - 2px) 100%)'
+    : 'polygon(calc(100% - 2px) 0, 100% 0, 2px 100%, 0 100%)';
+  return line;
 }
 
 export function renderResult(result, project, onToggle) {
@@ -110,12 +118,13 @@ export function renderResult(result, project, onToggle) {
       const { color } = typeOf(p);
       const length = fmt(p.size / 1000, 3);
       const angles = `${angle(p.left)}° / ${angle(p.right)}°`;
-      if (i) strip.append(block('bg-danger', kerf));
+      if (i) strip.append(block('', kerf));
 
-      const segment = el('button', `@container shrink-0 overflow-hidden whitespace-nowrap text-center text-sm font-bold ${isDone ? 'bg-border text-muted line-through' : `${color} text-white`}`,
+      const segment = el('button', `@container relative shrink-0 overflow-hidden whitespace-nowrap text-center text-sm font-bold ${isDone ? 'bg-border text-muted line-through' : `${color} text-white`}`,
         el('span', 'block', length), el('span', 'block text-xs font-normal @max-[4.5rem]:hidden', angles));
       segment.style.width = percent(p.size / 1000);
       segment.style.clipPath = shape(p.left, p.right);
+      segment.append(cutLine('left', p.left), cutLine('right', p.right));
       segment.title = `${length} mm, ${angles} ${p.label}`;
       segment.tabIndex = -1;
 
