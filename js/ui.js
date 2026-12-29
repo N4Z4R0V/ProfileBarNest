@@ -74,7 +74,6 @@ function cutLine(side, a) {
 export function renderResult(result, project, onToggle) {
   const done = new Set(project.done);
   const kerf = Math.max(0, num(project.kerf) || 0);
-  const trim = Math.max(0, num(project.trim) || 0);
   const types = new Map();
   const typeOf = (p) => {
     const key = `${p.size}|${angle(p.left)}|${angle(p.right)}`;
@@ -111,8 +110,6 @@ export function renderResult(result, project, onToggle) {
       b.style.width = percent(width);
       return b;
     };
-    if (!bar.offcut && trim) strip.append(block('bg-border', trim));
-
     bar.pieces.forEach((p, i) => {
       const isDone = done.has(p.key);
       const { color } = typeOf(p);

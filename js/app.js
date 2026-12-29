@@ -8,7 +8,7 @@ import * as store from './projects.js';
 import { num, el, partRow, offcutRow, renderResult } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
-const settings = ['mark', 'stockLength', 'kerf', 'trim', 'strategy'];
+const settings = ['mark', 'stockLength', 'kerf', 'strategy'];
 let angles = load('angles', ['90', '45']);
 
 if (!store.current()) store.add({ name: t('untitled') });
@@ -26,12 +26,11 @@ function showTitle() {
 function renderMap() {
   const p = store.current();
   const stockLength = num(p.stockLength);
-  const trim = Math.max(0, num(p.trim) || 0);
-  const settingsOk = stockLength > 2 * trim;
+  const settingsOk = stockLength > 0;
   const parts = p.parts.map((x) => ({ ...x, length: num(x.length) || 0, qty: num(x.qty) || 0 }));
   const offcuts = p.offcuts.map((x) => ({ length: num(x.length) || 0, qty: num(x.qty) || 0 }));
   const result = optimize({
-    stockLength: settingsOk ? stockLength : 0, kerf: num(p.kerf) || 0, trim, strategy: p.strategy,
+    stockLength: settingsOk ? stockLength : 0, kerf: num(p.kerf) || 0, strategy: p.strategy,
     parts: settingsOk ? parts : [], offcuts,
   });
 

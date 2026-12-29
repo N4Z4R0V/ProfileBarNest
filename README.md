@@ -6,7 +6,7 @@
 
 ## Features
 
-- First Fit / Best Fit Decreasing, blade kerf, end trim, decimal dimensions
+- First Fit / Best Fit Decreasing, blade kerf, decimal dimensions
 - Offcuts from stock are used before new bars
 - Left / right cut angles drawn on every bar, mark parts as cut
 - Named projects, JSON export / import, paste rows from Excel
@@ -25,7 +25,6 @@ Optimizer tests: http://localhost:8090/tests.html
 ## How it calculates
 
 - One kerf for the first cut of every bar or offcut, one between parts and one to cut off the remnant.
-- End trim is removed from both ends of every new bar, not from offcuts.
 - The smallest fitting offcut is used first, then a new bar.
 - Angles are information for the operator; length is the longest dimension.
 

@@ -29,7 +29,6 @@ export function clean(data = {}) {
     ...coatingAndMark(data),
     stockLength: text(data.stockLength ?? '7040'),
     kerf: text(data.kerf ?? '4'),
-    trim: text(data.trim ?? '0'),
     strategy: data.strategy === 'bfd' ? 'bfd' : 'ffd',
     parts: rows(data.parts, newPart),
     offcuts: rows(data.offcuts, newOffcut),

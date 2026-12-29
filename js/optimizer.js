@@ -11,13 +11,13 @@ export const strategies = {
 };
 
 /**
- * stockLength, kerf, trim w mm; parts: [{id, length, qty, left, right}];
- * offcuts: [{length, qty}]. Odcięcie czołowe dotyczy tylko nowych sztang.
+ * stockLength, kerf w mm; parts: [{id, length, qty, left, right}];
+ * offcuts: [{length, qty}].
  */
-export function optimize({ stockLength, kerf = 0, trim = 0, parts = [], offcuts = [], strategy = 'ffd' }) {
+export function optimize({ stockLength, kerf = 0, parts = [], offcuts = [], strategy = 'ffd' }) {
   const k = Math.max(0, units(kerf));
   // jeden rzaz zabiera też pierwsze cięcie na początku sztangi lub końcówki
-  const newCapacity = units(stockLength) - 2 * Math.max(0, units(trim)) - k;
+  const newCapacity = units(stockLength) - k;
   const choose = strategies[strategy] ?? strategies.ffd;
 
   const pieces = [];
