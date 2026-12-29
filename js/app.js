@@ -5,17 +5,13 @@ import { applyTheme, nextTheme, themeMode } from './theme.js';
 import { registerServiceWorker } from './pwa.js';
 import { optimize } from './optimizer.js';
 import * as store from './projects.js';
-import { num, el, partRow, offcutRow, renderResult } from './ui.js';
+import { num, el, ask, partRow, offcutRow, renderResult } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 const settings = ['mark', 'stockLength', 'kerf', 'strategy'];
 let angles = load('angles', ['90', '45']);
 
 if (!store.current()) store.add({ name: t('untitled') });
-
-function renderAngles() {
-  $('#angles').replaceChildren(...[...angles].sort((a, b) => num(b) - num(a)).map((a) => Object.assign(el('option'), { value: a })));
-}
 
 // nazwa, powłoka i oznaczenie nad mapą i na wydruku
 function showTitle() {
@@ -101,20 +97,44 @@ function bindRows(selector, list) {
 bindRows('#parts', 'parts');
 bindRows('#offcuts', 'offcuts');
 
-// Puste pole po wejściu pokazuje całą historię kątów
+// Historia kątów: własne menu pod polem (systemowej listy datalist nie da się ostylować)
+const angleMenu = el('div', 'menu');
+angleMenu.hidden = true;
+document.body.append(angleMenu);
+// mousedown nie może zabrać kursora z pola, zanim kliknięcie dojdzie do menu
+angleMenu.addEventListener('mousedown', (e) => e.preventDefault());
+
+function showAngles(input) {
+  angleMenu.replaceChildren(...[...angles].sort((a, b) => num(b) - num(a)).map((a) => {
+    const b = el('button', 'btn', `${a}°`);
+    b.type = 'button';
+    b.tabIndex = -1;
+    b.onclick = () => {
+      input.value = a;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.blur();
+    };
+    return b;
+  }));
+  const box = input.getBoundingClientRect();
+  angleMenu.style.left = `${box.left + scrollX}px`;
+  angleMenu.style.top = `${box.bottom + scrollY + 4}px`;
+  angleMenu.style.minWidth = `${box.width}px`;
+  angleMenu.hidden = false;
+}
+
 $('#parts').addEventListener('focusin', (e) => {
-  if (!e.target.hasAttribute('list')) return;
-  e.target.dataset.previous = e.target.value;
-  e.target.value = '';
+  if (!('angle' in e.target.dataset)) return;
+  e.target.select();
+  showAngles(e.target);
 });
 $('#parts').addEventListener('focusout', (e) => {
-  if (!e.target.hasAttribute('list')) return;
+  if (!('angle' in e.target.dataset)) return;
+  angleMenu.hidden = true;
   const value = e.target.value.trim();
-  if (!value) e.target.value = e.target.dataset.previous ?? '';
-  else if (num(value) > 0 && num(value) < 180 && !angles.includes(value)) {
+  if (num(value) > 0 && num(value) < 180 && !angles.includes(value)) {
     angles.push(value);
     save('angles', angles);
-    renderAngles();
   }
 });
 
@@ -166,7 +186,7 @@ $('#pasteAdd').onclick = () => {
   renderRows();
   renderMap();
   $('#pasteText').value = '';
-  if (skipped) alert(t('pasteBad') + skipped);
+  if (skipped) ask(t('pasteBad') + skipped);
 };
 
 $('#projects').onchange = (e) => { store.open(e.target.value); renderAll(); };
@@ -183,8 +203,8 @@ $('#duplicate').onclick = () => {
   store.add({ ...copy, name: `${copy.name} (${t('copy')})`, done: [] });
   renderAll();
 };
-$('#remove').onclick = () => {
-  if (!confirm(t('confirmDelete'))) return;
+$('#remove').onclick = async () => {
+  if (!(await ask(t('confirmDelete'), t('remove'), t('cancel')))) return;
   store.removeCurrent(t('untitled'));
   renderAll();
 };
@@ -206,7 +226,7 @@ $('#import').addEventListener('change', async (e) => {
     store.add(data);
     renderAll();
   } catch {
-    alert(t('badFile'));
+    ask(t('badFile'));
   }
   e.target.value = '';
 });
@@ -235,6 +255,5 @@ for (const id of ['boxProject']) {
 
 applyTheme();
 showTab('input');
-renderAngles();
 renderAll();
 registerServiceWorker($('#update'), $('#reload'));

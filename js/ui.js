@@ -15,6 +15,23 @@ export function el(tag, className = '', ...children) {
   return node;
 }
 
+// Okienko w stylu aplikacji zamiast systemowych alert() i confirm()
+export function ask(message, okLabel = 'OK', cancelLabel = '') {
+  const button = (value, label, className) => Object.assign(el('button', className, label), { value });
+  const actions = el('div', 'mt-4 flex justify-end gap-2');
+  if (cancelLabel) actions.append(button('cancel', cancelLabel, 'btn'));
+  actions.append(button('ok', okLabel, 'btn btn-main'));
+  const form = el('form', '', el('p', '', message), actions);
+  form.method = 'dialog';
+  const dialog = el('dialog', 'dialog', form);
+  document.body.append(dialog);
+  dialog.showModal();
+  return new Promise((resolve) => dialog.addEventListener('close', () => {
+    dialog.remove();
+    resolve(dialog.returnValue === 'ok');
+  }));
+}
+
 function field(row, key, labelKey, extra = {}) {
   const input = el('input', 'input');
   Object.assign(input, { value: row[key], autocomplete: 'off' }, extra);
@@ -41,7 +58,7 @@ export function partRow(part, onRemove) {
   };
   const angleCell = (key) => {
     const input = cell(key, 'decimal', { placeholder: '90' });
-    input.setAttribute('list', 'angles');
+    input.dataset.angle = '';
     return input;
   };
   const row = el('div', 'part-row',

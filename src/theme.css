@@ -45,6 +45,33 @@
   /* Element w jednym wierszu: długość, ilość, kąty, kosz. Przezroczysta ramka zmienia kolor przy błędzie. */
   .part-row  { @apply grid items-center gap-1 rounded-ui border border-transparent; grid-template-columns: repeat(4, minmax(0, 1fr)) 2.25rem; }
 
+  /* Żadnych systemowych kontrolek: listy, okienka, menu i strzałki w stylu aplikacji. */
+  html { -webkit-tap-highlight-color: transparent; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
+  .btn, summary { user-select: none; }
+  .btn:active { filter: brightness(0.85); }
+
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin: 0 0.6em 0 0.1em; border-right: 2px solid; border-bottom: 2px solid; rotate: -45deg; vertical-align: 0.15em; }
+  details[open] > summary::before { rotate: 45deg; }
+
+  .menu { @apply absolute z-20 flex flex-col gap-1 rounded-ui border border-border bg-surface p-1 shadow-lg; }
+  .menu[hidden] { display: none; }
+  .dialog { @apply m-auto w-[min(22rem,calc(100%-2rem))] rounded-ui border border-border bg-surface p-4 text-text shadow-lg; }
+  .dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+
+  /* Lista rozwijana (Chrome, Edge, Android). Inne przeglądarki pokażą zwykłą. */
+  @supports (appearance: base-select) {
+    select.input { appearance: base-select; display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
+    select.input::picker(select) { appearance: base-select; margin-block: 0.25rem; min-width: anchor-size(width); max-height: 50dvh; padding: 0.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-ui); background: var(--color-surface); color: var(--color-text); box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
+    select.input::picker-icon { color: var(--color-muted); font-size: 0.7em; }
+    select.input option { display: flex; align-items: center; min-height: 2.25rem; padding: 0 0.6rem; border-radius: calc(var(--radius-ui) - 2px); }
+    select.input option:hover, select.input option:focus-visible { background: var(--color-bg); }
+    select.input option:checked { background: var(--color-accent); color: var(--color-on-accent); }
+    select.input option::checkmark { display: none; }
+  }
+
   /* Mysz: gęsto (ok. 27 px). Dotyk: większe cele i tekst 16 px w polach (iPhone nie przybliża). */
   html { font-size: 12px; }
   @media (pointer: coarse) {
@@ -53,6 +80,7 @@
     .btn { min-width: 40px; }
     .part-row { grid-template-columns: repeat(4, minmax(0, 1fr)) 40px; }
     .input { font-size: 16px; }
+    select.input option { min-height: 40px; }
   }
 }
 
