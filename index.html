@@ -38,7 +38,7 @@
     <button type="button" class="btn aria-pressed:border-accent aria-pressed:text-accent" data-tab="result" data-i18n="tabResult"></button>
   </nav>
 
-  <main id="main" data-active="input" class="group grid gap-2 p-2 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start print:block print:p-0">
+  <main id="main" data-active="input" class="group grid gap-2 p-2 lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start print:block print:p-0">
     <div class="space-y-2 group-data-[active=result]:hidden lg:group-data-[active=result]:block print:hidden!">
       <section class="card space-y-2">
         <label class="block"><span class="text-sm text-muted" data-i18n="project"></span>
@@ -56,7 +56,7 @@
       </section>
 
       <details class="card" open>
-        <summary class="min-h-11 cursor-pointer content-center font-bold" data-i18n="settings"></summary>
+        <summary class="min-h-8 cursor-pointer content-center font-bold" data-i18n="settings"></summary>
         <div class="grid grid-cols-2 gap-2">
           <label><span class="text-sm text-muted" data-i18n="stockLength"></span>
             <input class="input" id="stockLength" inputmode="decimal"></label>
@@ -78,7 +78,7 @@
         <button type="button" id="addPart" class="btn btn-main fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 lg:static lg:mt-2 lg:w-full">
           <span data-icon="add"></span><span data-i18n="addPart"></span></button>
         <details class="mt-2">
-          <summary class="min-h-11 cursor-pointer content-center" data-i18n="paste"></summary>
+          <summary class="min-h-8 cursor-pointer content-center" data-i18n="paste"></summary>
           <p class="mb-1 text-sm text-muted" data-i18n="pasteHelp"></p>
           <textarea class="input min-h-24 py-2" id="pasteText"></textarea>
           <button type="button" class="btn mt-2" id="pasteAdd" data-i18n="pasteAdd"></button>

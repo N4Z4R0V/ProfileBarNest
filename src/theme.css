@@ -36,10 +36,20 @@
 }
 
 @layer components {
-  .btn       { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-ui border border-border bg-surface px-3 font-medium; }
+  .btn       { @apply inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-ui border border-border bg-surface px-2.5 font-medium; }
+  .btn svg   { @apply size-5; }
   .btn-main  { @apply border-accent bg-accent text-on-accent; }
-  .input     { @apply min-h-11 w-full rounded-ui border border-border bg-surface px-3 text-base tabular-nums; }
-  .card      { @apply rounded-ui border border-border bg-surface p-4; }
+  .input     { @apply min-h-9 w-full rounded-ui border border-border bg-surface px-2 tabular-nums; }
+  .card      { @apply rounded-ui border border-border bg-surface p-2.5; }
+
+  /* Mysz: gęsto (ok. 27 px). Dotyk: większe cele i tekst 16 px w polach (iPhone nie przybliża). */
+  html { font-size: 12px; }
+  @media (pointer: coarse) {
+    html { font-size: 14px; }
+    .btn, .input { min-height: 40px; }
+    .btn { min-width: 40px; }
+    .input { font-size: 16px; }
+  }
 }
 
 /* Wydruk zawsze jasny */

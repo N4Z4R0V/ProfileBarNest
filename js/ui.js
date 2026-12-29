@@ -94,7 +94,7 @@ export function renderResult(result, project, onToggle) {
 
   document.querySelector('#bars').replaceChildren(...result.bars.map((bar, index) => {
     const percent = (mm) => `${(mm / bar.length) * 100}%`;
-    const strip = el('div', 'flex h-14 overflow-hidden rounded-ui border border-border bg-bg');
+    const strip = el('div', 'flex h-12 overflow-hidden rounded-ui border border-border bg-bg');
     const chips = el('div', 'mt-2 flex flex-wrap gap-2');
     const block = (className, width) => {
       const b = el('div', `shrink-0 ${className}`);
