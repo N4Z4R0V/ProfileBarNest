@@ -5,7 +5,7 @@ export const num = (v) => {
   const n = Number(String(v).trim().replace(/\s/g, '').replace(',', '.'));
   return Number.isFinite(n) ? n : NaN;
 };
-const fmt = (n, digits = 1) => n.toLocaleString(locale(), { maximumFractionDigits: digits });
+const fmt = (n, digits = 1) => n.toLocaleString(locale(), { maximumFractionDigits: digits, useGrouping: false });
 const angle = (v) => (v === '' || v === undefined ? '90' : v);
 
 export function el(tag, className = '', ...children) {
@@ -78,6 +78,8 @@ export function renderResult(result, project, onToggle) {
   const stats = [
     ['newBars', fmt(result.stats.newBars)],
     ['offcutBars', fmt(result.stats.offcutBars)],
+    ['totalLength', `${fmt(result.stats.total)} mm`],
+    ['usedLength', `${fmt(result.stats.used)} mm`],
     ['remnants', `${fmt(result.stats.remnants)} mm`],
     ['efficiency', `${fmt(result.stats.efficiency)}%`],
   ];

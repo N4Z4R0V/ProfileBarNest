@@ -40,9 +40,11 @@
 
   <main id="main" data-active="input" class="group grid gap-2 p-2 lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start print:block print:p-0">
     <div class="space-y-2 group-data-[active=result]:hidden lg:group-data-[active=result]:block print:hidden!">
-      <section class="card space-y-2">
-        <label class="block"><span class="text-sm text-muted" data-i18n="project"></span>
-          <select class="input" id="projects"></select></label>
+      <details class="card border-l-4 border-l-accent" id="boxProject" open>
+        <summary class="min-h-8 cursor-pointer content-center font-bold text-accent"><span data-i18n="project"></span>: <span id="projectTitle"></span></summary>
+        <div class="space-y-2">
+        <div>
+          <select class="input" id="projects" data-i18n-label="project"></select></div>
         <label class="block"><span class="text-sm text-muted" data-i18n="projectName"></span>
           <input class="input" id="projectName" autocomplete="off"></label>
         <div class="flex flex-wrap gap-2">
@@ -53,10 +55,11 @@
           <label class="btn cursor-pointer focus-within:outline-2" data-i18n-label="import"><span data-icon="upload"></span>
             <input type="file" id="import" accept="application/json,.json" class="sr-only"></label>
         </div>
-      </section>
+        </div>
+      </details>
 
-      <details class="card" open>
-        <summary class="min-h-8 cursor-pointer content-center font-bold" data-i18n="settings"></summary>
+      <details class="card border-l-4 border-l-accent" id="boxSettings" open>
+        <summary class="min-h-8 cursor-pointer content-center font-bold text-accent" data-i18n="settings"></summary>
         <div class="grid grid-cols-2 gap-2">
           <label><span class="text-sm text-muted" data-i18n="stockLength"></span>
             <input class="input" id="stockLength" inputmode="decimal"></label>
@@ -96,7 +99,7 @@
         <button type="button" class="btn print:hidden" id="print" data-i18n-label="print"><span data-icon="print"></span></button>
       </div>
       <div id="warnings" class="card border-danger text-danger" role="alert" hidden></div>
-      <div id="stats" class="grid grid-cols-2 gap-2 md:grid-cols-4 print:grid-cols-4"></div>
+      <div id="stats" class="grid grid-cols-2 gap-2 sm:grid-cols-3 print:grid-cols-3"></div>
       <div id="summary" class="card hidden print:block"></div>
       <p id="empty" class="card text-muted" data-i18n="empty"></p>
       <div id="bars" class="space-y-2"></div>

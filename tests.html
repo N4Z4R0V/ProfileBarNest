@@ -28,5 +28,7 @@ check('końcówka bez odcięcia czołowego', r.bars.length === 1 && r.bars[0].of
 const mixed = [part(700, 1, 'a'), part(500, 1, 'b'), part(300, 1, 'c')];
 check('klucze elementów są unikalne i stałe', run({ parts: mixed }).bars.flatMap((b) => b.pieces).map((p) => p.key).sort().join() === 'a#0,b#0,c#0');
 check('BFD wybiera najciaśniejszą sztangę', run({ parts: [part(600, 1, 'a'), part(550, 1, 'b'), part(400, 1, 'c')], strategy: 'bfd' }).bars[0].remnant === 0);
+r = run({ parts: [part(400, 2)], kerf: 4 });
+check('suma długości sztang i elementów', r.stats.total === 1000 && r.stats.used === 800);
 document.getElementById('out').textContent = lines.join('\n');
 </script>

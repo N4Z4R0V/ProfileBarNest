@@ -35,7 +35,7 @@ function renderMap() {
     renderMap();
   });
 
-  const tooLong = [...new Set(result.unplaced.map((x) => `${x.size / 1000} mm`))];
+  const tooLong = [...new Set(result.unplaced.map((x) => `${(x.size / 1000).toLocaleString(locale(), { useGrouping: false })} mm`))];
   const warnings = $('#warnings');
   warnings.hidden = settingsOk && !tooLong.length;
   warnings.textContent = !settingsOk ? t('badSettings') : t('tooLong') + tooLong.join(', ');
@@ -58,6 +58,7 @@ function renderAll() {
   $('#projects').replaceChildren(...Object.entries(store.projects).map(([key, x]) =>
     new Option(x.name || t('untitled'), key, false, key === store.currentId)));
   $('#projectName').value = p.name;
+  $('#projectTitle').textContent = p.name || t('untitled');
   for (const key of settings) $(`#${key}`).value = p[key];
   renderRows();
   renderMap();
@@ -156,6 +157,7 @@ $('#projectName').addEventListener('input', (e) => {
   store.persist();
   $('#projects').selectedOptions[0].textContent = e.target.value || t('untitled');
   $('#printName').textContent = e.target.value;
+  $('#projectTitle').textContent = e.target.value || t('untitled');
 });
 $('#new').onclick = () => { store.add({ name: t('untitled') }); renderAll(); };
 $('#duplicate').onclick = () => {
@@ -201,6 +203,17 @@ document.querySelectorAll('[data-icon]').forEach((x) => (x.innerHTML = icon(x.da
 $('#lang').onclick = () => { toggleLang(); renderAll(); };
 $('#theme').onclick = () => { nextTheme(); renderAll(); };
 $('#print').onclick = () => print();
+
+// zwinięte sekcje zostają zwinięte
+const openBoxes = load('open', {});
+for (const id of ['boxProject', 'boxSettings']) {
+  const box = $(`#${id}`);
+  box.open = openBoxes[id] !== false;
+  box.addEventListener('toggle', () => {
+    openBoxes[id] = box.open;
+    save('open', openBoxes);
+  });
+}
 
 applyTheme();
 showTab('input');

@@ -79,6 +79,7 @@ export function optimize({ stockLength, kerf = 0, trim = 0, parts = [], offcuts 
       newBars: result.filter((b) => !b.offcut).length,
       offcutBars: result.filter((b) => b.offcut).length,
       total: mm(total),
+      used: mm(used),
       remnants: mm(remnants),
       efficiency: total ? (used / total) * 100 : 0,
     },
