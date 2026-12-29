@@ -16,7 +16,8 @@ export const strategies = {
  */
 export function optimize({ stockLength, kerf = 0, trim = 0, parts = [], offcuts = [], strategy = 'ffd' }) {
   const k = Math.max(0, units(kerf));
-  const newCapacity = units(stockLength) - 2 * Math.max(0, units(trim));
+  // jeden rzaz zabiera też pierwsze cięcie na początku sztangi lub końcówki
+  const newCapacity = units(stockLength) - 2 * Math.max(0, units(trim)) - k;
   const choose = strategies[strategy] ?? strategies.ffd;
 
   const pieces = [];
@@ -44,10 +45,10 @@ export function optimize({ stockLength, kerf = 0, trim = 0, parts = [], offcuts 
     let bar = fitting.length ? choose(fitting) : null;
     if (!bar) {
       // najpierw najmniejsza pasująca końcówka z magazynu
-      const i = spare.findIndex((length) => length >= piece.size);
+      const i = spare.findIndex((length) => length - k >= piece.size);
       if (i >= 0) {
         const [length] = spare.splice(i, 1);
-        bar = { length, offcut: true, free: length, pieces: [] };
+        bar = { length, offcut: true, free: length - k, pieces: [] };
       } else if (newCapacity >= piece.size) {
         bar = { length: units(stockLength), offcut: false, free: newCapacity, pieces: [] };
       } else {

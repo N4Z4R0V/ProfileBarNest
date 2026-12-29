@@ -118,7 +118,7 @@ export function renderResult(result, project, onToggle) {
       const { color } = typeOf(p);
       const length = fmt(p.size / 1000, 3);
       const angles = `${angle(p.left)}° / ${angle(p.right)}°`;
-      if (i) strip.append(block('', kerf));
+      strip.append(block('', kerf));
 
       const segment = el('button', `@container relative shrink-0 overflow-hidden whitespace-nowrap text-center text-sm font-bold ${isDone ? 'bg-border text-muted line-through' : `${color} text-white`}`,
         el('span', 'block', length), el('span', 'block text-xs font-normal @max-[4.5rem]:hidden', angles));

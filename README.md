@@ -24,7 +24,7 @@ Optimizer tests: http://localhost:8090/tests.html
 
 ## How it calculates
 
-- One kerf between parts and one to cut off the remnant.
+- One kerf for the first cut of every bar or offcut, one between parts and one to cut off the remnant.
 - End trim is removed from both ends of every new bar, not from offcuts.
 - The smallest fitting offcut is used first, then a new bar.
 - Angles are information for the operator; length is the longest dimension.

@@ -11,12 +11,12 @@ const part = (length, qty = 1, id = 'a') => ({ id, length, qty });
 
 let r = run({ parts: [part(7100)], stockLength: 7040 });
 check('za długi element nie tworzy sztangi', r.bars.length === 0 && r.unplaced.length === 1);
-r = run({ parts: [part(498, 2)], kerf: 4 });
-check('rzaz liczony między elementami', r.bars.length === 1 && r.bars[0].remnant === 0);
-r = run({ parts: [part(499, 2)], kerf: 4 });
+r = run({ parts: [part(496, 2)], kerf: 4 });
+check('rzaz liczony przed pierwszym i między elementami', r.bars.length === 1 && r.bars[0].remnant === 0);
+r = run({ parts: [part(497, 2)], kerf: 4 });
 check('brak miejsca na rzaz = druga sztanga', r.bars.length === 2);
 r = run({ parts: [part(400)], kerf: 3.2 });
-check('rzaz dziesiętny, resztka po odcięciu', r.bars[0].remnant === 596.8);
+check('rzaz dziesiętny, resztka po odcięciu', r.bars[0].remnant === 593.6);
 r = run({ parts: [part(333.4, 3)], stockLength: 1000.2 });
 check('ułamki bez błędu zaokrągleń', r.bars.length === 1);
 r = run({ parts: [part(990)], trim: 10 });
@@ -30,5 +30,9 @@ check('klucze elementów są unikalne i stałe', run({ parts: mixed }).bars.flat
 check('BFD wybiera najciaśniejszą sztangę', run({ parts: [part(600, 1, 'a'), part(550, 1, 'b'), part(400, 1, 'c')], strategy: 'bfd' }).bars[0].remnant === 0);
 r = run({ parts: [part(400, 2)], kerf: 4 });
 check('suma długości sztang i elementów', r.stats.total === 1000 && r.stats.used === 800);
+r = run({ parts: [part(1000)], kerf: 4 });
+check('pierwsze cięcie zabiera rzaz', r.unplaced.length === 1);
+r = run({ parts: [part(500)], kerf: 4, offcuts: [{ length: 500, qty: 1 }] });
+check('pierwsze cięcie liczone też na końcówce', !r.bars[0].offcut);
 document.getElementById('out').textContent = lines.join('\n');
 </script>
