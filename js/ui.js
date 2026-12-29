@@ -33,15 +33,19 @@ function removeButton(onclick) {
 }
 
 export function partRow(part, onRemove) {
-  const decimal = { inputMode: 'decimal' };
-  const anglesList = (input) => input.querySelector('input').setAttribute('list', 'angles');
-  const left = field(part, 'left', 'left', { ...decimal, placeholder: '90' });
-  const right = field(part, 'right', 'right', { ...decimal, placeholder: '90' });
-  anglesList(left);
-  anglesList(right);
-  const row = el('div', 'grid grid-cols-2 gap-2 rounded-ui border border-border p-2',
-    field(part, 'length', 'length', decimal), field(part, 'qty', 'qty', { inputMode: 'numeric' }), left, right,
-    el('div', 'col-span-2 flex justify-end', removeButton(onRemove)));
+  // nazwy kolumn są raz, nad listą; pola dostają je jako aria-label
+  const cell = (key, inputMode, extra = {}) => {
+    const input = field(part, key, key, { inputMode, ...extra }).querySelector('input');
+    input.setAttribute('aria-label', t(key));
+    return input;
+  };
+  const angleCell = (key) => {
+    const input = cell(key, 'decimal', { placeholder: '90' });
+    input.setAttribute('list', 'angles');
+    return input;
+  };
+  const row = el('div', 'part-row',
+    cell('length', 'decimal'), cell('qty', 'numeric'), angleCell('left'), angleCell('right'), removeButton(onRemove));
   row.dataset.id = part.id;
   return row;
 }

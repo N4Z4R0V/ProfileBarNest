@@ -83,7 +83,10 @@
 
       <section class="card">
         <h2 class="mb-2 font-bold" data-i18n="parts"></h2>
-        <div id="parts" class="space-y-2"></div>
+        <div class="part-row mb-1 text-sm text-muted" aria-hidden="true">
+          <span data-i18n="length"></span><span data-i18n="qty"></span><span data-i18n="leftShort"></span><span data-i18n="rightShort"></span>
+        </div>
+        <div id="parts" class="space-y-1"></div>
         <button type="button" id="addPart" class="btn btn-main fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 lg:static lg:mt-2 lg:w-full">
           <span data-icon="add"></span><span data-i18n="addPart"></span></button>
         <details class="mt-2">
