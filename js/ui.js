@@ -1,0 +1,141 @@
+import { icon } from './icons.js';
+import { t, locale } from './i18n.js';
+
+export const num = (v) => {
+  const n = Number(String(v).trim().replace(/\s/g, '').replace(',', '.'));
+  return Number.isFinite(n) ? n : NaN;
+};
+const fmt = (n, digits = 1) => n.toLocaleString(locale(), { maximumFractionDigits: digits });
+const angle = (v) => (v === '' || v === undefined ? '90' : v);
+
+export function el(tag, className = '', ...children) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.append(...children);
+  return node;
+}
+
+function field(row, key, labelKey, extra = {}) {
+  const input = el('input', 'input');
+  Object.assign(input, { value: row[key], autocomplete: 'off' }, extra);
+  input.dataset.key = key;
+  return el('label', extra.wrap ?? '', el('span', 'text-sm text-muted', t(labelKey)), input);
+}
+
+function removeButton(onclick) {
+  const b = el('button', 'btn self-end');
+  b.type = 'button';
+  b.innerHTML = icon('delete');
+  b.title = t('remove');
+  b.setAttribute('aria-label', t('remove'));
+  b.onclick = onclick;
+  return b;
+}
+
+export function partRow(part, onRemove) {
+  const decimal = { inputMode: 'decimal' };
+  const anglesList = (input) => input.querySelector('input').setAttribute('list', 'angles');
+  const left = field(part, 'left', 'left', { ...decimal, placeholder: '90' });
+  const right = field(part, 'right', 'right', { ...decimal, placeholder: '90' });
+  anglesList(left);
+  anglesList(right);
+  const row = el('div', 'grid grid-cols-2 gap-2 rounded-ui border border-border p-2',
+    field(part, 'length', 'length', decimal), field(part, 'qty', 'qty', { inputMode: 'numeric' }), left, right,
+    el('div', 'col-span-2 flex gap-2', field(part, 'label', 'label', { wrap: 'flex-1' }), removeButton(onRemove)));
+  row.dataset.id = part.id;
+  return row;
+}
+
+export function offcutRow(offcut, onRemove) {
+  const row = el('div', 'flex gap-2',
+    field(offcut, 'length', 'length', { inputMode: 'decimal', wrap: 'flex-1' }),
+    field(offcut, 'qty', 'qty', { inputMode: 'numeric', wrap: 'w-20' }),
+    removeButton(onRemove));
+  row.dataset.id = offcut.id;
+  return row;
+}
+
+const colors = ['bg-part-1', 'bg-part-2', 'bg-part-3', 'bg-part-4', 'bg-part-5', 'bg-part-6'];
+
+// Ukośne końce: dłuższy wymiar u góry
+function shape(left, right) {
+  const inset = (a) => `${Math.min(14, Math.abs(90 - num(angle(a))) / 3) || 0}px`;
+  return `polygon(0 0, 100% 0, calc(100% - ${inset(right)}) 100%, ${inset(left)} 100%)`;
+}
+
+export function renderResult(result, project, onToggle) {
+  const done = new Set(project.done);
+  const kerf = Math.max(0, num(project.kerf) || 0);
+  const trim = Math.max(0, num(project.trim) || 0);
+  const types = new Map();
+  const typeOf = (p) => {
+    const key = `${p.size}|${angle(p.left)}|${angle(p.right)}|${p.label}`;
+    if (!types.has(key)) types.set(key, { piece: p, count: 0, color: colors[types.size % colors.length] });
+    return types.get(key);
+  };
+  result.bars.forEach((b) => b.pieces.forEach((p) => typeOf(p).count++));
+
+  const stats = [
+    ['newBars', fmt(result.stats.newBars)],
+    ['offcutBars', fmt(result.stats.offcutBars)],
+    ['remnants', `${fmt(result.stats.remnants)} mm`],
+    ['efficiency', `${fmt(result.stats.efficiency)}%`],
+  ];
+  document.querySelector('#stats').replaceChildren(...stats.map(([key, value]) =>
+    el('div', 'card text-center', el('div', 'text-xl font-bold tabular-nums', value), el('div', 'text-sm text-muted', t(key)))));
+
+  const table = el('table', 'w-full text-left tabular-nums');
+  const line = (cells, tag) => el('tr', 'border-b border-border', ...cells.map((c) => el(tag, 'py-1 pr-2', c)));
+  table.append(line([t('length'), t('left'), t('right'), t('label'), t('qty')], 'th'));
+  for (const { piece, count } of types.values()) {
+    table.append(line([fmt(piece.size / 1000, 3), angle(piece.left), angle(piece.right), piece.label, String(count)], 'td'));
+  }
+  document.querySelector('#summary').replaceChildren(table);
+
+  document.querySelector('#bars').replaceChildren(...result.bars.map((bar, index) => {
+    const percent = (mm) => `${(mm / bar.length) * 100}%`;
+    const strip = el('div', 'flex h-14 overflow-hidden rounded-ui border border-border bg-bg');
+    const chips = el('div', 'mt-2 flex flex-wrap gap-2');
+    const block = (className, width) => {
+      const b = el('div', `shrink-0 ${className}`);
+      b.style.width = percent(width);
+      return b;
+    };
+    if (!bar.offcut && trim) strip.append(block('bg-border', trim));
+
+    bar.pieces.forEach((p, i) => {
+      const isDone = done.has(p.key);
+      const { color } = typeOf(p);
+      const length = fmt(p.size / 1000, 3);
+      const angles = `${angle(p.left)}° / ${angle(p.right)}°`;
+      if (i) strip.append(block('bg-danger', kerf));
+
+      const segment = el('button', `@container shrink-0 overflow-hidden whitespace-nowrap text-center text-sm font-bold ${isDone ? 'bg-border text-muted line-through' : `${color} text-white`}`,
+        el('span', 'block', length), el('span', 'block text-xs font-normal @max-[4.5rem]:hidden', angles));
+      segment.style.width = percent(p.size / 1000);
+      segment.style.clipPath = shape(p.left, p.right);
+      segment.title = `${length} mm, ${angles} ${p.label}`;
+      segment.tabIndex = -1;
+
+      const chip = el('button', `btn ${isDone ? 'text-muted line-through' : ''}`,
+        el('span', `size-3 shrink-0 rounded-full ${color}`),
+        el('span', 'tabular-nums', `${length} mm`), el('span', 'text-sm text-muted', angles));
+      if (p.label) chip.append(el('span', 'text-sm', p.label));
+      if (isDone) chip.append(el('span', 'text-sm text-success', `✓ ${t('cut')}`));
+      chip.setAttribute('aria-pressed', String(isDone));
+
+      for (const b of [segment, chip]) {
+        b.type = 'button';
+        b.onclick = () => onToggle(p.key);
+      }
+      strip.append(segment);
+      chips.append(chip);
+    });
+
+    const title = `${t(bar.offcut ? 'offcut' : 'bar')} ${index + 1} · ${fmt(bar.length, 3)} mm`;
+    return el('article', 'card break-inside-avoid',
+      el('div', 'mb-2 flex flex-wrap justify-between gap-2 font-bold',
+        el('span', '', title), el('span', 'tabular-nums', `${t('remnant')}: ${fmt(bar.remnant, 3)} mm`)),
+      strip, chips);
+  }));
+}

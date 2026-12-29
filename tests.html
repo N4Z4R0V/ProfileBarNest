@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Testy optymalizatora</title>
+<pre id="out"></pre>
+<script type="module">
+import { optimize } from './js/optimizer.js';
+const lines = [];
+const check = (name, ok) => lines.push(`${ok ? 'OK ' : 'BŁĄD'} ${name}`);
+const run = (o) => optimize({ stockLength: 1000, kerf: 0, trim: 0, ...o });
+const part = (length, qty = 1, id = 'a') => ({ id, length, qty });
+
+let r = run({ parts: [part(7100)], stockLength: 7040 });
+check('za długi element nie tworzy sztangi', r.bars.length === 0 && r.unplaced.length === 1);
+r = run({ parts: [part(498, 2)], kerf: 4 });
+check('rzaz liczony między elementami', r.bars.length === 1 && r.bars[0].remnant === 0);
+r = run({ parts: [part(499, 2)], kerf: 4 });
+check('brak miejsca na rzaz = druga sztanga', r.bars.length === 2);
+r = run({ parts: [part(400)], kerf: 3.2 });
+check('rzaz dziesiętny, resztka po odcięciu', r.bars[0].remnant === 596.8);
+r = run({ parts: [part(333.4, 3)], stockLength: 1000.2 });
+check('ułamki bez błędu zaokrągleń', r.bars.length === 1);
+r = run({ parts: [part(990)], trim: 10 });
+check('odcięcie czołowe zmniejsza sztangę', r.unplaced.length === 1);
+r = run({ parts: [part(500)], offcuts: [{ length: 900, qty: 1 }, { length: 600, qty: 1 }] });
+check('najpierw najmniejsza pasująca końcówka', r.bars[0].offcut && r.bars[0].length === 600);
+r = run({ parts: [part(990)], trim: 10, offcuts: [{ length: 995, qty: 1 }] });
+check('końcówka bez odcięcia czołowego', r.bars.length === 1 && r.bars[0].offcut);
+const mixed = [part(700, 1, 'a'), part(500, 1, 'b'), part(300, 1, 'c')];
+check('klucze elementów są unikalne i stałe', run({ parts: mixed }).bars.flatMap((b) => b.pieces).map((p) => p.key).sort().join() === 'a#0,b#0,c#0');
+check('BFD wybiera najciaśniejszą sztangę', run({ parts: [part(600, 1, 'a'), part(550, 1, 'b'), part(400, 1, 'c')], strategy: 'bfd' }).bars[0].remnant === 0);
+document.getElementById('out').textContent = lines.join('\n');
+</script>

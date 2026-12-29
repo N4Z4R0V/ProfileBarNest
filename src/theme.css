@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #cbd5e1;
+  --color-text: #0f172a;
+  --color-muted: #475569;
+  --color-accent: #2563eb;
+  --color-on-accent: #ffffff;
+  --color-danger: #dc2626;
+  --color-warning: #b45309;
+  --color-success: #15803d;
+
+  --radius-ui: 0.5rem;
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  .dark {
+    color-scheme: dark;
+    --color-bg: #0f172a;
+    --color-surface: #1e293b;
+    --color-border: #334155;
+    --color-text: #f1f5f9;
+    --color-muted: #94a3b8;
+    --color-accent: #60a5fa;
+    --color-on-accent: #0f172a;
+    --color-danger: #f87171;
+    --color-warning: #fbbf24;
+    --color-success: #4ade80;
+  }
+  body { @apply bg-bg text-text font-sans; }
+}
+
+@layer components {
+  .btn       { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-ui border border-border bg-surface px-3 font-medium; }
+  .btn-main  { @apply border-accent bg-accent text-on-accent; }
+  .input     { @apply min-h-11 w-full rounded-ui border border-border bg-surface px-3 text-base tabular-nums; }
+  .card      { @apply rounded-ui border border-border bg-surface p-4; }
+}
+
+/* Wydruk zawsze jasny */
+@media print {
+  .dark {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-border: #cbd5e1;
+    --color-text: #0f172a;
+    --color-muted: #475569;
+    --color-accent: #2563eb;
+    --color-on-accent: #ffffff;
+  }
+  @page { size: A4; margin: 12mm; }
+}
+
+/* ProfileBarNest: kolory elementów na paskach (biały tekst) */
+@theme static {
+  --color-part-1: #1d4ed8;
+  --color-part-2: #0f766e;
+  --color-part-3: #7e22ce;
+  --color-part-4: #c2410c;
+  --color-part-5: #be185d;
+  --color-part-6: #4d7c0f;
+}
+
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

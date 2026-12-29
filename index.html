@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ProfileBarNest</title>
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <script>
+    (() => {
+      let t = 'system';
+      try { t = localStorage.getItem('pbn.theme') || 'system'; } catch {}
+      const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body class="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0 print:pb-0">
+  <datalist id="angles"></datalist>
+
+  <header class="flex flex-wrap items-center gap-2 border-b border-border bg-surface p-2 pt-[max(0.5rem,env(safe-area-inset-top))] print:hidden">
+    <h1 class="mr-auto px-2 text-lg font-bold">Profile<span class="text-accent">BarNest</span></h1>
+    <button type="button" class="btn" id="lang" data-i18n-label="language"></button>
+    <button type="button" class="btn" id="theme"></button>
+  </header>
+
+  <div id="update" class="card m-2 flex items-center gap-2 print:hidden" hidden>
+    <span class="mr-auto" data-i18n="updateReady"></span>
+    <button type="button" class="btn btn-main" id="reload" data-i18n="update"></button>
+  </div>
+
+  <nav class="grid grid-cols-2 gap-2 p-2 lg:hidden print:hidden">
+    <button type="button" class="btn aria-pressed:border-accent aria-pressed:text-accent" data-tab="input" data-i18n="tabInput"></button>
+    <button type="button" class="btn aria-pressed:border-accent aria-pressed:text-accent" data-tab="result" data-i18n="tabResult"></button>
+  </nav>
+
+  <main id="main" data-active="input" class="group grid gap-2 p-2 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start print:block print:p-0">
+    <div class="space-y-2 group-data-[active=result]:hidden lg:group-data-[active=result]:block print:hidden!">
+      <section class="card space-y-2">
+        <label class="block"><span class="text-sm text-muted" data-i18n="project"></span>
+          <select class="input" id="projects"></select></label>
+        <label class="block"><span class="text-sm text-muted" data-i18n="projectName"></span>
+          <input class="input" id="projectName" autocomplete="off"></label>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn" id="new" data-i18n-label="newProject"><span data-icon="add"></span></button>
+          <button type="button" class="btn" id="duplicate" data-i18n-label="duplicate"><span data-icon="copy"></span></button>
+          <button type="button" class="btn" id="remove" data-i18n-label="deleteProject"><span data-icon="delete"></span></button>
+          <button type="button" class="btn" id="export" data-i18n-label="export"><span data-icon="download"></span></button>
+          <label class="btn cursor-pointer focus-within:outline-2" data-i18n-label="import"><span data-icon="upload"></span>
+            <input type="file" id="import" accept="application/json,.json" class="sr-only"></label>
+        </div>
+      </section>
+
+      <details class="card" open>
+        <summary class="min-h-11 cursor-pointer content-center font-bold" data-i18n="settings"></summary>
+        <div class="grid grid-cols-2 gap-2">
+          <label><span class="text-sm text-muted" data-i18n="stockLength"></span>
+            <input class="input" id="stockLength" inputmode="decimal"></label>
+          <label><span class="text-sm text-muted" data-i18n="kerf"></span>
+            <input class="input" id="kerf" inputmode="decimal"></label>
+          <label><span class="text-sm text-muted" data-i18n="trim"></span>
+            <input class="input" id="trim" inputmode="decimal"></label>
+          <label><span class="text-sm text-muted" data-i18n="strategy"></span>
+            <select class="input" id="strategy"><option value="ffd">First Fit</option><option value="bfd">Best Fit</option></select></label>
+        </div>
+        <h2 class="mt-4 mb-2 font-bold" data-i18n="offcuts"></h2>
+        <div id="offcuts" class="space-y-2"></div>
+        <button type="button" class="btn mt-2 w-full" id="addOffcut"><span data-icon="add"></span><span data-i18n="addOffcut"></span></button>
+      </details>
+
+      <section class="card">
+        <h2 class="mb-2 font-bold" data-i18n="parts"></h2>
+        <div id="parts" class="space-y-2"></div>
+        <button type="button" id="addPart" class="btn btn-main fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 lg:static lg:mt-2 lg:w-full">
+          <span data-icon="add"></span><span data-i18n="addPart"></span></button>
+        <details class="mt-2">
+          <summary class="min-h-11 cursor-pointer content-center" data-i18n="paste"></summary>
+          <p class="mb-1 text-sm text-muted" data-i18n="pasteHelp"></p>
+          <textarea class="input min-h-24 py-2" id="pasteText"></textarea>
+          <button type="button" class="btn mt-2" id="pasteAdd" data-i18n="pasteAdd"></button>
+        </details>
+      </section>
+    </div>
+
+    <section class="space-y-2 group-data-[active=input]:hidden lg:group-data-[active=input]:block print:block!">
+      <div class="card flex items-center gap-2 print:border-0 print:p-0">
+        <div class="mr-auto">
+          <h2 class="font-bold" data-i18n="map"></h2>
+          <p class="hidden print:block"><span id="printName"></span> · <span id="date"></span></p>
+          <p class="text-sm text-muted print:hidden" data-i18n="hint"></p>
+        </div>
+        <button type="button" class="btn print:hidden" id="print" data-i18n-label="print"><span data-icon="print"></span></button>
+      </div>
+      <div id="warnings" class="card border-danger text-danger" role="alert" hidden></div>
+      <div id="stats" class="grid grid-cols-2 gap-2 md:grid-cols-4 print:grid-cols-4"></div>
+      <div id="summary" class="card hidden print:block"></div>
+      <p id="empty" class="card text-muted" data-i18n="empty"></p>
+      <div id="bars" class="space-y-2"></div>
+    </section>
+  </main>
+  <script>
+    if (location.protocol === 'file:') {
+      document.body.insertAdjacentHTML('afterbegin', '<p class="card m-2 border-danger text-danger" role="alert">Zamknij tę kartę i uruchom START.bat z folderu aplikacji.<br>Close this tab and run START.bat from the app folder.</p>');
+    }
+  </script>
+</body>
+</html>
